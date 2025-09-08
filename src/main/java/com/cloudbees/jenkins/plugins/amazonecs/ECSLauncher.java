@@ -196,6 +196,7 @@ public class ECSLauncher extends JNLPLauncher {
                 throw new RetryableLaunchFailure(exception);
             }
 
+            LOGGER.log(Level.SEVERE, MessageFormat.format("Task stopped before coming online: {0}", exception), exception.getMessage());
             throw new IllegalStateException("Task stopped before coming online. TaskARN: " + startedTask.getTaskArn());
         }
         catch (AmazonServiceException exception){
