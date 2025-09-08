@@ -113,7 +113,7 @@ public class ECSLauncher extends JNLPLauncher {
         }
 
         try {
-            long timeout = System.currentTimeMillis() + Duration.ofSeconds(cloud.getSlaveTimeoutInSeconds()).toMillis();
+            long timeout = Duration.ofSeconds(cloud.getSlaveTimeoutInSeconds()).toMillis();
 
             launchECSTaskWithRetry(ecsComputer, listener, timeout, maxAttempts);
 
@@ -175,6 +175,7 @@ public class ECSLauncher extends JNLPLauncher {
         LOGGER.log(INFO, "[{0}]: TaskDefinitionArn: {1}", new Object[]{agent.getNodeName(), startedTask.getTaskDefinitionArn()});
         LOGGER.log(INFO, "[{0}]: ClusterArn: {1}", new Object[]{agent.getNodeName(), startedTask.getClusterArn()});
         LOGGER.log(INFO, "[{0}]: ContainerInstanceArn: {1}", new Object[]{agent.getNodeName(), startedTask.getContainerInstanceArn()});
+        LOGGER.log(Level.INFO, "[{0}]: Waiting {1} seconds for agent to start", new Object[]{agent.getNodeName(), Long.toString(timeout / 1000L)});
 
         logger.printf("Waiting for agent to start: %1$s%n", agent.getNodeName());
         try {
@@ -209,8 +210,9 @@ public class ECSLauncher extends JNLPLauncher {
 
     protected void waitForAgent(ECSSlave agent, TaskListener listener, long timeout) throws InterruptedException {
         PrintStream logger = listener.getLogger();
+        long startTimeMillis = System.currentTimeMillis();
 
-        while (System.currentTimeMillis() < timeout) {
+        while (System.currentTimeMillis() < startTimeMillis + timeout) {
             SlaveComputer agentComputer = agent.getComputer();
 
             if (agentComputer == null) {
