@@ -1,0 +1,23 @@
+image: maven:3.9.6-eclipse-temurin-17
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+
+stages:
+  - build
+
+build-plugin:
+  stage: build
+  script:
+    - mvn -B -ntp versions:set-property -Dproperty=changelist -DnewVersion=-signicat
+    - mvn -B -ntp clean package -DskipTests
+  artifacts:
+    name: "$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG"
+    paths:
+      - target/*.hpi
+    expire_in: 1 week
